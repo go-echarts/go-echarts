@@ -72,10 +72,38 @@ For example:
 `
 
 pie := charts.NewPie()
-pie.AddJSFuncStrs(opts.FuncOpts(actionWithEchartsInstance)
+pie.AddJSFuncStrs(opts.FuncOpts(actionWithEchartsInstance))
 ```
 
 > BTW: use `const` to define a pure function string can do the builtin convert directly.
+
+## Fill a series with a linear gradient
+
+A bar series can use an ECharts gradient for its fill. The Go field
+`opts.ItemStyle.Color` takes a string. To supply a gradient object, use
+`AddJSFuncStrs` to update the chart instance after its initial options have
+been applied.
+
+```go
+bar := charts.NewBar()
+bar.SetXAxis([]string{"Mon", "Tue"}).
+	AddSeries("Visits", []opts.BarData{{Value: 3}, {Value: 5}})
+
+bar.AddJSFuncStrs(`%MY_ECHARTS%.setOption({
+    series: [{
+        name: 'Visits',
+        itemStyle: {
+            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                {offset: 0, color: '#80bfff'},
+                {offset: 1, color: '#225588'}
+            ])
+        }
+    }]
+});`)
+```
+
+ECharts matches the update to the series by name. The coordinates
+`(0, 0, 0, 1)` run from the top of each bar to the bottom.
 
 ## How to get echarts instance
 
