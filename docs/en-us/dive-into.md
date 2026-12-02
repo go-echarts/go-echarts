@@ -112,5 +112,34 @@ We support 2 ways to customize the echarts resources.
 - Only change the `Asserts Host`, which needs the echarts resources naming `echarts.min.js`
 - Clean all the preset assets and add custom resources all by yourself.
 
+## Share a theme from a JSON file
+
+In the Apache ECharts Theme Builder, choose **Theme Download** and select the JSON version. The editor's **Export** option saves settings to reopen in the builder. [Theme Builder](https://echarts.apache.org/en/theme-builder.html)
+
+Register the theme once in the page header, then set each chart's `Initialization.Theme` to the same name. The page loads the ECharts script before the custom header and initializes the charts afterward.
+
+This example uses the standard packages `encoding/json`, `io`, and `os`.
+
+```go
+func renderWithTheme(w io.Writer, bar *charts.Bar, pie *charts.Pie) error {
+	data, err := os.ReadFile("theme.json")
+	if err != nil {
+		return err
+	}
+	themeJSON, err := json.Marshal(json.RawMessage(data))
+	if err != nil {
+		return err
+	}
+
+	page := components.NewPage()
+	page.AddCustomizedHeaders(
+		`<script>echarts.registerTheme("shared", ` + string(themeJSON) + `);</script>`,
+	)
+	bar.Initialization.Theme = "shared"
+	pie.Initialization.Theme = "shared"
+	page.AddCharts(bar, pie)
+	return page.Render(w)
+}
+```
 
 
