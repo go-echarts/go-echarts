@@ -43,6 +43,5 @@ func (c *Radar) SetGlobalOptions(options ...GlobalOpts) *Radar {
 
 // Validate validates the given configuration.
 func (c *Radar) Validate() {
-	c.Legend.Data = c.legends
 	c.Assets.Validate(c.AssetsHost)
 }
