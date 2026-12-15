@@ -36,9 +36,13 @@ func (c *WordCloud) AddSeries(name string, data []opts.WordCloudData, options ..
 	series := SingleSeries{Name: name, Type: types.ChartWordCloud, Data: data}
 	series.ConfigureSeriesOpts(options...)
 
-	// set default random color for WordCloud chart
-	if series.TextStyle == nil {
-		series.TextStyle = &opts.TextStyle{Normal: &opts.TextStyle{}}
+	// The WordCloud plugin reads text styles from textStyle.normal.
+	if style := series.TextStyle; style == nil || style.Normal == nil {
+		var normal opts.TextStyle
+		if style != nil {
+			normal = *style
+		}
+		series.TextStyle = &opts.TextStyle{Normal: &normal}
 	}
 	if series.TextStyle.Normal.Color == "" {
 		series.TextStyle.Normal.Color = string(opts.FuncOpts(wcTextColor))
