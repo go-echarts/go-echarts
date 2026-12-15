@@ -99,6 +99,11 @@ func (f ToolBoxFeature) MarshalJSON() ([]byte, error) {
 	// Remove trailing newline.
 	user.Truncate(user.Len() - 1)
 
+	// With no built-in tools the encoded object is {}, so there is nothing to merge.
+	if buff.Len() == 2 {
+		return user.Bytes(), nil
+	}
+
 	// Remove trailing "}".
 	buff.Truncate(buff.Len() - 1)
 	_, _ = buff.WriteString(",")
