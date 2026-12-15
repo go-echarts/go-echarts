@@ -128,9 +128,15 @@ func (bc *BaseConfiguration) json() map[string]interface{} {
 		visitor = bc.configurationVisitor
 	}
 
+	// Resolve the radar default on each render without overwriting explicit legend data.
+	legend := bc.Legend
+	if bc.hasRadar && legend.Data == nil {
+		legend.Data = bc.legends
+	}
+
 	obj := map[string]interface{}{
 		"title":   visitor.VisitTitleOpt(bc.Title),
-		"legend":  visitor.VisitLegendOpt(bc.Legend),
+		"legend":  visitor.VisitLegendOpt(legend),
 		"tooltip": visitor.VisitTooltipOpt(bc.Tooltip),
 		"series":  visitor.VisitSeriesOpt(bc.MultiSeries),
 	}
