@@ -46,5 +46,8 @@ func (c *HeatMap) AddCalendar(calendar ...*opts.Calendar) *HeatMap {
 
 // Validate validates the given configuration.
 func (c *HeatMap) Validate() {
+	if c.hasXYAxis && c.xAxisData != nil {
+		c.XAxisList[0].Data = c.xAxisData
+	}
 	c.Assets.Validate(c.AssetsHost)
 }
