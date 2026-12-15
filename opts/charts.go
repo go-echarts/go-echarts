@@ -477,7 +477,7 @@ type TreeMapChart struct {
 
 	// leafDepth represents how many levels are shown at most. For example, when leafDepth is set to 1, only one level will be shown.
 	// leafDepth is null/undefined by default, which means that "drill down" is disabled.
-	LeafDepth int `json:"leafDeapth,omitempty"`
+	LeafDepth int `json:"leafDepth,omitempty"`
 
 	// Roam describes whether to enable mouse zooming and translating. false by default.
 	Roam types.Bool `json:"roam,omitempty"`

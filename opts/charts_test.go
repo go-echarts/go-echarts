@@ -24,3 +24,16 @@ func TestPointerShowAboveMarshal(t *testing.T) {
 		})
 	}
 }
+
+func TestTreeMapChartLeafDepthJSON(t *testing.T) {
+	const input = `{"leafDepth":2}`
+	var chart TreeMapChart
+	if err := json.Unmarshal([]byte(input), &chart); err != nil {
+		t.Fatal(err)
+	}
+	assert.Equal(t, 2, chart.LeafDepth)
+
+	data, err := json.Marshal(TreeMapChart{LeafDepth: 2})
+	assert.NoError(t, err)
+	assert.JSONEq(t, input, string(data))
+}
