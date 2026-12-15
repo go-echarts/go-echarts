@@ -364,6 +364,15 @@ func WithGraphChartOpts(opt opts.GraphChart) SeriesOpts {
 		s.Categories = opt.Categories
 		s.EdgeLabel = opt.EdgeLabel
 		s.SymbolKeepAspect = opt.SymbolKeepAspect
+		if opt.Animation != nil {
+			s.Animation = opt.Animation
+		}
+		if opt.Emphasis != nil {
+			s.Emphasis = opt.Emphasis
+		}
+		if opt.LineStyle != nil {
+			s.LineStyle = opt.LineStyle
+		}
 	}
 }
 
