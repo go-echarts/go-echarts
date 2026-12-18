@@ -112,9 +112,5 @@ func (rc *RectChart) Aggregate(aggregator RectAggregator, charts ...Overlaper) {
 func (rc *RectChart) Validate() {
 	// Make sure that the data of X axis won't be cleaned for XAxisOpts
 	rc.XAxisList[0].Data = rc.xAxisData
-	// Make sure that the labels of Y axis show correctly
-	for i := 0; i < len(rc.YAxisList); i++ {
-		rc.YAxisList[i].AxisLabel.Show = opts.Bool(true)
-	}
 	rc.Assets.Validate(rc.AssetsHost)
 }
