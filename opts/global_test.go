@@ -27,6 +27,18 @@ func TestAssets(t *testing.T) {
 	assert.Equal(t, []string{`<script src="assets/go-echarts/example.js"></script>`}, assetsEntity.CustomizedHeaders.Values)
 }
 
+func TestInitAssetsResetsExistingAssets(t *testing.T) {
+	var assets Assets
+	assets.InitAssets()
+	assets.JSAssets.Add("extra.js")
+	assets.AddCustomizedJSAssets("custom.js")
+	assets.Validate("https://example.org/")
+	assets.InitAssets()
+
+	assert.Equal(t, []string{EchartsJS}, assets.JSAssets.Values)
+	assert.Empty(t, assets.CustomizedJSAssets.Values)
+}
+
 func TestGenerateUniqueID(t *testing.T) {
 	var old string
 	for i := 0; i < 10; i++ {
