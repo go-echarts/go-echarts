@@ -18,6 +18,9 @@ type YAxis struct {
 	//'right'
 	Position string `json:"position,omitempty"`
 
+	// Offset in pixels from the default position for multiple y-axes on the same side.
+	Offset float64 `json:"offset,omitempty"`
+
 	// Location of axis name.
 	//
 	// Options:
