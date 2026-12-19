@@ -15,6 +15,7 @@ type OrderedSet struct {
 func (o *OrderedSet) Init(items ...string) {
 	o.filter = make(map[string]*Index)
 	o.cur = 0
+	o.Values = nil
 	for _, item := range items {
 		o.Add(item)
 	}
