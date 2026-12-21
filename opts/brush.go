@@ -7,7 +7,7 @@ type Brush struct {
 	XAxisIndex interface{} `json:"xAxisIndex,omitempty"`
 
 	// Brushlink is a mapping of dataIndex. So data of every series with brushLink should be guaranteed to correspond to the other.
-	Brushlink interface{} `json:"brushlink,omitempty"`
+	Brushlink interface{} `json:"brushLink,omitempty"`
 
 	// OutOfBrush Defines visual effects of items out of selection
 	OutOfBrush *BrushOutOfBrush `json:"outOfBrush,omitempty"`
