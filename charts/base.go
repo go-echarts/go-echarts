@@ -94,6 +94,7 @@ type BaseConfiguration struct {
 	hasSingleAxis bool
 	hasPolar      bool
 	hasBrush      bool
+	customPalette bool
 
 	GridList []opts.Grid `json:"grid,omitempty"`
 }
@@ -212,7 +213,7 @@ func (bc *BaseConfiguration) json() map[string]interface{} {
 		obj["grid3D"] = visitor.VisitGrid3D(bc.Grid3D)
 	}
 
-	if bc.Theme == "white" {
+	if bc.Theme == "white" || bc.customPalette {
 		obj["color"] = bc.Colors
 	}
 
@@ -268,6 +269,7 @@ func (bc *BaseConfiguration) initSeriesColors() {
 
 func (bc *BaseConfiguration) setSeriesColors(colors []string) {
 	bc.Colors = colors
+	bc.customPalette = len(colors) > 0
 }
 
 func (bc *BaseConfiguration) setBaseGlobalOptions(opts ...GlobalOpts) {
@@ -429,7 +431,7 @@ func WithParallelAxisList(opt []opts.ParallelAxis) GlobalOpts {
 	}
 }
 
-// WithColorsOpts sets the color.
+// WithColorsOpts overrides the series palette, including when a theme is set.
 func WithColorsOpts(opt opts.Colors) GlobalOpts {
 	return func(bc *BaseConfiguration) {
 		bc.setSeriesColors(opt)
