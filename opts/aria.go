@@ -23,7 +23,11 @@ type AriaLabel struct {
 
 	// Series series-related configuration items.
 	Series *AriaSeries `json:"series,omitempty"`
+
+	// Data controls how many data points are described and how they are formatted.
+	Data *AriaData `json:"data,omitempty"`
 }
+
 type AriaData struct {
 	// MaxCount The maximum number of data occurrences per series in the description.
 	MaxCount types.Int `json:"maxCount,omitempty"`
