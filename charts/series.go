@@ -11,6 +11,10 @@ type SingleSeries struct {
 	Type string `json:"type,omitempty"`
 	Id   string `json:"id,omitempty"`
 
+	// Series with higher Z values are drawn above those with lower values
+	// on the same zlevel. Leave unset to use the chart type's default.
+	Z types.Int `json:"z,omitempty"`
+
 	// Rectangular charts
 	// Line | Bar
 	Stack string `json:"stack,omitempty"`
