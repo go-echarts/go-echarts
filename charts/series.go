@@ -432,7 +432,9 @@ func WithPieChartOpts(opt opts.PieChart) SeriesOpts {
 func WithScatterChartOpts(opt opts.ScatterChart) SeriesOpts {
 	return func(s *SingleSeries) {
 		s.ColorBy = opt.ColorBy
-		s.CoordSystem = opt.CoordSystem
+		if opt.CoordSystem != "" {
+			s.CoordSystem = opt.CoordSystem
+		}
 		s.XAxisIndex = opt.XAxisIndex
 		s.YAxisIndex = opt.YAxisIndex
 		s.Symbol = opt.Symbol
@@ -445,7 +447,9 @@ func WithScatterChartOpts(opt opts.ScatterChart) SeriesOpts {
 func WithEffectScatterChartOpts(opt opts.EffectScatterChart) SeriesOpts {
 	return func(s *SingleSeries) {
 		s.ColorBy = opt.ColorBy
-		s.CoordSystem = opt.CoordSystem
+		if opt.CoordSystem != "" {
+			s.CoordSystem = opt.CoordSystem
+		}
 		s.XAxisIndex = opt.XAxisIndex
 		s.YAxisIndex = opt.YAxisIndex
 		s.Symbol = opt.Symbol
