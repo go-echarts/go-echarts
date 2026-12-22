@@ -157,6 +157,9 @@ type GraphChart struct {
 // GraphNode represents a data node in graph chart.
 // https://echarts.apache.org/en/option.html#series-graph.data
 type GraphNode struct {
+	// ID distinguishes nodes that share a name. If omitted, ECharts uses the name or node index.
+	ID string `json:"id,omitempty"`
+
 	// Name of data item.
 	Name string `json:"name,omitempty"`
 
@@ -195,10 +198,10 @@ type GraphNode struct {
 // GraphLink represents relationship between two data nodes.
 // https://echarts.apache.org/en/option.html#series-graph.links
 type GraphLink struct {
-	// A string representing the name of source node on edge. Can also be a number representing the node index.
+	// Source node ID, name if no ID is set, or numeric index.
 	Source interface{} `json:"source,omitempty"`
 
-	// A string representing the name of target node on edge. Can also be a number representing node index.
+	// Target node ID, name if no ID is set, or numeric index.
 	Target interface{} `json:"target,omitempty"`
 
 	// value of edge, can be mapped to edge length in force graph.

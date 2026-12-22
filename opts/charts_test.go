@@ -37,3 +37,19 @@ func TestTreeMapChartLeafDepthJSON(t *testing.T) {
 	assert.NoError(t, err)
 	assert.JSONEq(t, input, string(data))
 }
+
+func TestGraphNodeIDJSON(t *testing.T) {
+	const input = `[
+		{"id":"user","name":"test","category":"User"},
+		{"id":"device","name":"test","category":"Device"},
+		{"name":"other"}
+	]`
+	var nodes []GraphNode
+	if err := json.Unmarshal([]byte(input), &nodes); err != nil {
+		t.Fatal(err)
+	}
+
+	data, err := json.Marshal(nodes)
+	assert.NoError(t, err)
+	assert.JSONEq(t, input, string(data))
+}
