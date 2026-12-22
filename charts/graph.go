@@ -1,6 +1,8 @@
 package charts
 
 import (
+	"html/template"
+
 	"github.com/go-echarts/go-echarts/v2/opts"
 	"github.com/go-echarts/go-echarts/v2/render"
 	"github.com/go-echarts/go-echarts/v2/types"
@@ -45,4 +47,55 @@ func (c *Graph) Validate() {
 		}
 	}
 	c.Assets.Validate(c.AssetsHost)
+}
+
+// JSONNotEscaped prepares the graph for the chart template. Unlike marshaling
+// JSON() directly, it can retain zero coordinates based on the series layout.
+func (c *Graph) JSONNotEscaped() template.HTML {
+	options := c.JSON()
+	series, _ := options["series"].(MultiSeries)
+	var rendered MultiSeries
+	for i := range series {
+		if series[i].Type != types.ChartGraph || series[i].Layout != "none" {
+			continue
+		}
+		nodes, _ := series[i].Data.([]opts.GraphNode)
+		if data := graphNodePositions(nodes); data != nil {
+			if rendered == nil {
+				rendered = append(MultiSeries(nil), series...)
+			}
+			rendered[i].Data = data
+		}
+	}
+	if rendered == nil {
+		return marshalChartOptions(options)
+	}
+	// Visitors may retain the options map and the original series.
+	clone := make(map[string]interface{}, len(options))
+	for k, v := range options {
+		clone[k] = v
+	}
+	clone["series"] = rendered
+	return marshalChartOptions(clone)
+}
+
+// Manual layouts need both coordinates, including zero. Automatic layouts
+// rely on ECharts to choose any omitted positions.
+func graphNodePositions(nodes []opts.GraphNode) interface{} {
+	type positionedNode struct {
+		*opts.GraphNode
+		X float32 `json:"x"`
+		Y float32 `json:"y"`
+	}
+
+	for i := range nodes {
+		if nodes[i].X == 0 || nodes[i].Y == 0 {
+			data := make([]positionedNode, len(nodes))
+			for j := range nodes {
+				data[j] = positionedNode{&nodes[j], nodes[j].X, nodes[j].Y}
+			}
+			return data
+		}
+	}
+	return nil
 }

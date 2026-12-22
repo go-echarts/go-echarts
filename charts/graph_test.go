@@ -56,3 +56,49 @@ func TestWithGraphChartOptsPreservesSeriesOptions(t *testing.T) {
 	assert.Equal(t, &opts.Emphasis{Focus: "self"}, series.Emphasis)
 	assert.Equal(t, &opts.LineStyle{Color: "target"}, series.LineStyle)
 }
+
+func TestGraphZeroCoordinates(t *testing.T) {
+	nodes := []opts.GraphNode{
+		{Name: "origin", Category: 0},
+		{Name: "vertical", Y: 30},
+		{Name: "horizontal", X: 45},
+	}
+	graph := NewGraph()
+	graph.AddSeries("manual", nodes, nil, WithGraphChartOpts(opts.GraphChart{Layout: "none"}))
+	graph.AddSeries("automatic", nodes, nil)
+	graph.Validate()
+
+	var option struct {
+		Series []struct {
+			Data json.RawMessage `json:"data"`
+		} `json:"series"`
+	}
+	require.NoError(t, json.Unmarshal([]byte(graph.JSONNotEscaped()), &option))
+	require.Len(t, option.Series, 2)
+	assert.JSONEq(t, `[{"name":"origin","category":0,"x":0,"y":0},{"name":"vertical","x":0,"y":30},{"name":"horizontal","x":45,"y":0}]`, string(option.Series[0].Data))
+	assert.JSONEq(t, `[{"name":"origin","category":0},{"name":"vertical","y":30},{"name":"horizontal","x":45}]`, string(option.Series[1].Data))
+	assert.Equal(t, nodes, graph.MultiSeries[0].Data)
+}
+
+type graphLabelVisitor struct {
+	BaseConfigurationVisitor
+	options map[string]interface{}
+}
+
+func (v *graphLabelVisitor) Visit(options map[string]interface{}) {
+	v.options = options
+	nodes := options["series"].(MultiSeries)[0].Data.([]opts.GraphNode)
+	nodes[0].Name = "marked"
+}
+
+func TestGraphPositionsAfterVisitor(t *testing.T) {
+	graph := NewGraph()
+	graph.AddSeries("manual", []opts.GraphNode{{Y: 1}}, nil, WithGraphChartOpts(opts.GraphChart{Layout: "none"}))
+	visitor := &graphLabelVisitor{}
+	graph.Accept(visitor)
+	graph.Validate()
+
+	assert.Contains(t, string(graph.JSONNotEscaped()), `"name":"marked"`)
+	assert.IsType(t, []opts.GraphNode{}, visitor.options["series"].(MultiSeries)[0].Data)
+	assert.IsType(t, []opts.GraphNode{}, graph.JSON()["series"].(MultiSeries)[0].Data)
+}

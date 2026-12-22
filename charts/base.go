@@ -113,7 +113,10 @@ func (bc *BaseConfiguration) JSON() map[string]interface{} {
 // JSONNotEscaped works like method JSON, but it returns a marshaled object whose characters will not be escaped in the template
 // You should call `<chart>.Validate()` before call this method to ensure the series data set in place
 func (bc *BaseConfiguration) JSONNotEscaped() template.HTML {
-	obj := bc.json()
+	return marshalChartOptions(bc.json())
+}
+
+func marshalChartOptions(obj map[string]interface{}) template.HTML {
 	buff := bytes.NewBufferString("")
 	enc := json.NewEncoder(buff)
 	enc.SetEscapeHTML(false)
