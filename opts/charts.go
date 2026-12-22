@@ -324,8 +324,8 @@ type SankeyLink struct {
 	// The name of target node of edge
 	Target interface{} `json:"target,omitempty"`
 
-	// The value of edge, which decides the width of edge.
-	Value float32 `json:"value,omitempty"`
+	// The value determines the edge width. ECharts treats a missing value as NaN.
+	Value float32 `json:"value"`
 }
 
 // SankeyNode represents a data node.

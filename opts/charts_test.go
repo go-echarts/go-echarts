@@ -37,3 +37,16 @@ func TestTreeMapChartLeafDepthJSON(t *testing.T) {
 	assert.NoError(t, err)
 	assert.JSONEq(t, input, string(data))
 }
+
+func TestSankeyLinkZeroValue(t *testing.T) {
+	links := []SankeyLink{
+		{Source: "A", Target: "B", Value: 0},
+		{Source: "A", Target: "C", Value: 9},
+	}
+	data, err := json.Marshal(links)
+	assert.NoError(t, err)
+	assert.JSONEq(t, `[
+		{"source":"A","target":"B","value":0},
+		{"source":"A","target":"C","value":9}
+	]`, string(data))
+}
