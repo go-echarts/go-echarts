@@ -25,11 +25,11 @@ type ScatterChart struct {
 
 	// Icon types provided by ECharts includes
 	//  'circle', 'rect', 'roundRect', 'triangle', 'diamond', 'pin', 'arrow', 'none'
-	// Full documentation: https://echarts.apache.org/en/option.html#series-line.symbol
+	// Full documentation: https://echarts.apache.org/en/option.html#series-scatter.symbol
 	Symbol string
 
 	// symbol size. It can be set to single numbers like 10, or use an array to represent width and height. For example, [20, 10] means symbol width is 20, and height is10.
-	// Full documentation: https://echarts.apache.org/en/option.html#series-line.symbolSize
+	// Full documentation: https://echarts.apache.org/en/option.html#series-scatter.symbolSize
 	SymbolSize interface{}
 
 	// SymbolKeepAspect is whether to keep aspect for symbols in the form of path://.
