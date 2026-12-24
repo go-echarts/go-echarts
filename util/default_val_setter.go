@@ -29,6 +29,9 @@ func walkField(val reflect.Value) {
 
 // setField handles String/Bool types only.
 func setField(field reflect.Value, defaultVal string) {
+	if !field.CanSet() {
+		return
+	}
 	switch field.Kind() {
 	case reflect.String:
 		if field.String() == "" {
