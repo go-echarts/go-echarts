@@ -37,6 +37,10 @@ func WithXAxisOpts(opt opts.XAxis, index ...int) GlobalOpts {
 		}
 		for i := 0; i < len(index); i++ {
 			bc.XYAxis.XAxisList[index[i]] = opt
+			// Validate restores the primary categories from SetXAxis.
+			if index[i] == 0 && opt.Data != nil {
+				bc.xAxisData = opt.Data
+			}
 		}
 	}
 }
@@ -65,8 +69,6 @@ func (rect *RectConfiguration) setRectGlobalOptions(options ...GlobalOpts) {
 // RectChart is a chart in RectChart coordinate.
 type RectChart struct {
 	RectConfiguration
-
-	xAxisData interface{}
 }
 
 func (rc *RectChart) asRectChart() *RectChart {
