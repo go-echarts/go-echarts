@@ -407,6 +407,7 @@ func WithRadarComponentOpts(opt opts.RadarComponent) GlobalOpts {
 // WithGeoComponentOpts sets the geo component.
 func WithGeoComponentOpts(opt opts.GeoComponent) GlobalOpts {
 	return func(bc *BaseConfiguration) {
+		bc.hasGeo = true
 		bc.GeoComponent = opt
 		mapFile, preset := datasets.PresetMapFileNames[opt.Map]
 		if preset {
