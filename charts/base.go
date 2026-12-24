@@ -43,6 +43,7 @@ type BaseConfiguration struct {
 
 	MultiSeries
 	XYAxis
+	xAxisData interface{}
 
 	opts.XAxis3D
 	opts.YAxis3D
