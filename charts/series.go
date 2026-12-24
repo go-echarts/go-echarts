@@ -612,10 +612,11 @@ func WithMarkAreaStyleOpts(opt opts.MarkAreaStyle) SeriesOpts {
 	}
 }
 
-// WithMarkAreaNameCoordItemOpts sets the coordinates of the MarkLine.
+// WithMarkAreaNameCoordItemOpts sets the coordinates of the MarkArea.
 func WithMarkAreaNameCoordItemOpts(opt ...opts.MarkAreaNameCoordItem) SeriesOpts {
 	type MANameCoord struct {
 		Name      string          `json:"name,omitempty"`
+		Label     *opts.Label     `json:"label,omitempty"`
 		ItemStyle *opts.ItemStyle `json:"itemStyle"`
 		Coord     []interface{}   `json:"coord"`
 	}
@@ -627,7 +628,7 @@ func WithMarkAreaNameCoordItemOpts(opt ...opts.MarkAreaNameCoordItem) SeriesOpts
 			s.MarkAreas.Data = append(
 				s.MarkAreas.Data,
 				[]MANameCoord{
-					{Name: o.Name, ItemStyle: o.ItemStyle, Coord: o.Coordinate0},
+					{Name: o.Name, Label: o.Label, ItemStyle: o.ItemStyle, Coord: o.Coordinate0},
 					{Coord: o.Coordinate1},
 				},
 			)
