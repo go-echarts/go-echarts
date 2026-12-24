@@ -31,10 +31,10 @@ func (xy *XYAxis) ExtendYAxis(yAxis ...opts.YAxis) {
 
 // WithXAxisOpts sets the X axis.
 func WithXAxisOpts(opt opts.XAxis, index ...int) GlobalOpts {
+	if len(index) == 0 {
+		index = []int{0}
+	}
 	return func(bc *BaseConfiguration) {
-		if len(index) == 0 {
-			index = []int{0}
-		}
 		for i := 0; i < len(index); i++ {
 			bc.XYAxis.XAxisList[index[i]] = opt
 		}
@@ -43,10 +43,10 @@ func WithXAxisOpts(opt opts.XAxis, index ...int) GlobalOpts {
 
 // WithYAxisOpts sets the Y axis.
 func WithYAxisOpts(opt opts.YAxis, index ...int) GlobalOpts {
+	if len(index) == 0 {
+		index = []int{0}
+	}
 	return func(bc *BaseConfiguration) {
-		if len(index) == 0 {
-			index = []int{0}
-		}
 		for i := 0; i < len(index); i++ {
 			bc.XYAxis.YAxisList[index[i]] = opt
 		}
