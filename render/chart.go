@@ -32,8 +32,6 @@ func (r *chartRender) RenderContent() []byte {
 		fn()
 	}
 
-	r.before = []func(){}
-
 	contents := []string{templates.HeaderTpl, templates.BaseTpl, templates.ChartTpl}
 	tpl := MustTemplate(ModChart, contents)
 
@@ -49,8 +47,6 @@ func (r *chartRender) RenderSnippet() ChartSnippet {
 	for _, fn := range r.before {
 		fn()
 	}
-
-	r.before = []func(){}
 
 	var snippet ChartSnippet
 
