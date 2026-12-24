@@ -54,7 +54,8 @@ type BaseConfiguration struct {
 	// Colors is the color list of palette.
 	// If no color is set in series, the colors would be adopted sequentially and circularly
 	// from this list as the colors of series.
-	Colors []string
+	Colors    []string
+	colorsSet bool
 
 	// Animation configs
 	// Animation whether enable the animation, default true
@@ -212,7 +213,7 @@ func (bc *BaseConfiguration) json() map[string]interface{} {
 		obj["grid3D"] = visitor.VisitGrid3D(bc.Grid3D)
 	}
 
-	if bc.Theme == "white" {
+	if bc.Theme == "white" || bc.colorsSet {
 		obj["color"] = bc.Colors
 	}
 
@@ -268,6 +269,7 @@ func (bc *BaseConfiguration) initSeriesColors() {
 
 func (bc *BaseConfiguration) setSeriesColors(colors []string) {
 	bc.Colors = colors
+	bc.colorsSet = true
 }
 
 func (bc *BaseConfiguration) setBaseGlobalOptions(opts ...GlobalOpts) {
