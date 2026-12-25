@@ -143,6 +143,7 @@ type SingleSeries struct {
 	ProgressiveThreshold types.Int `json:"progressiveThreshold,omitempty"`
 
 	// Gauge
+	// StartAngle and EndAngle are numbers. As interface{}, an angle of 0 is rendered too.
 	Progress   *opts.Progress  `json:"progress,omitempty"`
 	AxisTick   *opts.AxisTick  `json:"axisTick,omitempty"`
 	AxisLabel  *opts.AxisLabel `json:"axisLabel,omitempty"`
@@ -153,8 +154,8 @@ type SingleSeries struct {
 	Title      *opts.Title     `json:"title,omitempty"`
 	Min        int             `json:"min,omitempty"`
 	Max        int             `json:"max,omitempty"`
-	StartAngle float64         `json:"startAngle,omitempty"`
-	EndAngle   float64         `json:"endAngle,omitempty"`
+	StartAngle interface{}     `json:"startAngle,omitempty"`
+	EndAngle   interface{}     `json:"endAngle,omitempty"`
 
 	Large               types.Bool `json:"large,omitempty"`
 	LargeThreshold      int        `json:"largeThreshold,omitempty"`
