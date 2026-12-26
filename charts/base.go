@@ -144,6 +144,27 @@ func (bc *BaseConfiguration) json() map[string]interface{} {
 	if bc.Animation != nil {
 		obj["animation"] = bc.Animation
 	}
+	if bc.AnimationThreshold != nil {
+		obj["animationThreshold"] = bc.AnimationThreshold
+	}
+	if bc.AnimationDuration != "" {
+		obj["animationDuration"] = bc.AnimationDuration
+	}
+	if bc.AnimationEasing != "" {
+		obj["animationEasing"] = bc.AnimationEasing
+	}
+	if bc.AnimationDelay != "" {
+		obj["animationDelay"] = bc.AnimationDelay
+	}
+	if bc.AnimationDurationUpdate != "" {
+		obj["animationDurationUpdate"] = bc.AnimationDurationUpdate
+	}
+	if bc.AnimationEasingUpdate != "" {
+		obj["animationEasingUpdate"] = bc.AnimationEasingUpdate
+	}
+	if bc.AnimationDelayUpdate != "" {
+		obj["animationDelayUpdate"] = bc.AnimationDelayUpdate
+	}
 
 	if bc.Progressive != nil {
 		obj["progressive"] = bc.Progressive
