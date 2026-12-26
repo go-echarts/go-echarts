@@ -114,6 +114,49 @@ It will inject each of the real `echarts instance` of the chart into your functi
 We believe it could bring more convenient to you when you want to do some advance operates on charts.  
 Normally, you don't need it when you don't need do functions on chart, since go-echarts wants keep it always simple.
 
+## Connect charts on the same page
+
+Assign both charts to the same group with `%MY_ECHARTS%`. Call
+[`echarts.connect`](https://echarts.apache.org/en/api.html#echarts.connect)
+once, after both charts have joined the group. Here, the second chart's
+script runs last because it comes second in `page.AddCharts`.
+
+```go
+package main
+
+import (
+	"os"
+
+	"github.com/go-echarts/go-echarts/v2/charts"
+	"github.com/go-echarts/go-echarts/v2/components"
+	"github.com/go-echarts/go-echarts/v2/opts"
+)
+
+func salesBar(value int) *charts.Bar {
+	bar := charts.NewBar()
+	bar.SetGlobalOptions(charts.WithLegendOpts(opts.Legend{Show: opts.Bool(true)}))
+	bar.SetXAxis([]string{"Q1"}).AddSeries("Sales", []opts.BarData{{Value: value}})
+	bar.AddJSFuncStrs(`%MY_ECHARTS%.group = 'sales';`)
+	return bar
+}
+
+func main() {
+	first, second := salesBar(10), salesBar(20)
+	second.AddJSFuncStrs(`echarts.connect('sales');`)
+
+	page := components.NewPage()
+	page.AddCharts(first, second)
+	if err := page.Render(os.Stdout); err != nil {
+		panic(err)
+	}
+}
+```
+
+Save this as `main.go`, run `go run main.go > connected.html` and open
+`connected.html` in a browser. Click **Sales** in either legend to hide
+or show the bars in both charts. The series names match so the same
+legend item exists in both charts.
+
 ---
 
 # Where to find options you need  
