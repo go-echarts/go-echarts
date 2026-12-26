@@ -489,7 +489,9 @@ func WithTreeOpts(opt opts.TreeChart) SeriesOpts {
 		s.ExpandAndCollapse = opt.ExpandAndCollapse
 		s.InitialTreeDepth = opt.InitialTreeDepth
 		s.Roam = opt.Roam
-		s.Label = opt.Label
+		if opt.Label != nil {
+			s.Label = opt.Label
+		}
 		s.Leaves = opt.Leaves
 		s.Right = opt.Right
 		s.Left = opt.Left
