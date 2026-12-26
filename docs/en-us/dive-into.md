@@ -170,4 +170,50 @@ func renderWithTheme(w io.Writer, bar *charts.Bar, pie *charts.Pie) error {
 }
 ```
 
+## Use a custom map
 
+Save this script as `regions.js` next to the HTML file. It registers a
+GeoJSON map named `demo` with one region named `Park`.
+
+```js
+echarts.registerMap("demo", {
+  type: "FeatureCollection",
+  features: [{
+    type: "Feature",
+    properties: { name: "Park" },
+    geometry: {
+      type: "Polygon",
+      coordinates: [[[0, 0], [2, 0], [2, 1], [0, 1], [0, 0]]]
+    }
+  }]
+});
+```
+
+Load the script with `AddCustomizedJSAssets`. Before calling `AddSeries`,
+pass the first argument of `echarts.registerMap` to `RegisterMapType`.
+Here the key is `demo`, even though the file is called `regions.js`.
+Match each `MapData.Name` to the feature's `properties.name`.
+
+```go
+package main
+
+import (
+	"os"
+
+	"github.com/go-echarts/go-echarts/v2/charts"
+	"github.com/go-echarts/go-echarts/v2/opts"
+)
+
+func main() {
+	m := charts.NewMap()
+	m.AddCustomizedJSAssets("regions.js")
+	m.RegisterMapType("demo")
+	m.AddSeries("Visits", []opts.MapData{{Name: "Park", Value: 42}})
+	if err := m.Render(os.Stdout); err != nil {
+		panic(err)
+	}
+}
+```
+
+Save the Go code as `main.go`, run `go run main.go > map.html` and open
+`map.html` in a browser to see the rectangular region.
