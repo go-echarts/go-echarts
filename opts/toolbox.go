@@ -188,12 +188,12 @@ type ToolBoxFeatureDataZoom struct {
 	// Icons can be also set to arbitrary vector path via 'path://', like ''path://M30.9,53.2C16.8,53.2,5.3,41......'
 	// m["zoom"] = "image://url.."
 	// m["back"] = "path://M78..."
-	Icon map[string]string `json:"icon"`
+	Icon map[string]string `json:"icon,omitempty"`
 
 	// Restored and zoomed title text.
 	// m["zoom"] = "area zooming"
 	// m["back"] = "restore area zooming"
-	Title map[string]string `json:"title"`
+	Title map[string]string `json:"title,omitempty"`
 }
 
 // ToolBoxFeatureDataView
