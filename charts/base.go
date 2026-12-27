@@ -241,6 +241,11 @@ func (bc *BaseConfiguration) GetAssets() opts.Assets {
 	return bc.Assets
 }
 
+// GetAssetsHost returns the prefix used for the chart's preset assets.
+func (bc *BaseConfiguration) GetAssetsHost() string {
+	return bc.AssetsHost
+}
+
 // AddDataset adds a Dataset to this chart
 func (bc *BaseConfiguration) AddDataset(dataset ...opts.Dataset) {
 	bc.DatasetList = append(bc.DatasetList, dataset...)

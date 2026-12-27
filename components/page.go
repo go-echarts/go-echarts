@@ -1,6 +1,8 @@
 package components
 
 import (
+	"strings"
+
 	"github.com/go-echarts/go-echarts/v2/opts"
 	"github.com/go-echarts/go-echarts/v2/render"
 	"github.com/go-echarts/go-echarts/v2/util"
@@ -64,12 +66,18 @@ func (page *Page) SetLayout(layout Layout) *Page {
 func (page *Page) AddCharts(charts ...Charter) *Page {
 	for i := 0; i < len(charts); i++ {
 		assets := charts[i].GetAssets()
+		// A previous render may have prefixed the preset assets already.
+		// Merge them by relative name before applying the page's own host.
+		var host string
+		if chart, ok := charts[i].(interface{ GetAssetsHost() string }); ok {
+			host = chart.GetAssetsHost()
+		}
 		for _, v := range assets.JSAssets.Values {
-			page.JSAssets.Add(v)
+			page.JSAssets.Add(strings.TrimPrefix(v, host))
 		}
 
 		for _, v := range assets.CSSAssets.Values {
-			page.CSSAssets.Add(v)
+			page.CSSAssets.Add(strings.TrimPrefix(v, host))
 		}
 
 		for _, v := range assets.CustomizedJSAssets.Values {
