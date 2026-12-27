@@ -5,17 +5,19 @@
 {{- end -}}
 
 {{- define "base_script" -}}
+{{- $instance := chartVariable "goecharts_" .ChartID | safeJS -}}
+{{- $option := chartVariable "option_" .ChartID | safeJS -}}
 <script type="text/javascript">
     "use strict";
-    let goecharts_{{ .ChartID | safeJS }} = echarts.init(document.getElementById('{{ .ChartID | safeJS }}'), "{{ .Theme }}", { renderer: "{{  .Initialization.Renderer }}" });
-    let option_{{ .ChartID | safeJS }} = {{ template "base_option" . }}
-    goecharts_{{ .ChartID | safeJS }}.setOption(option_{{ .ChartID | safeJS }});
+    let {{ $instance }} = echarts.init(document.getElementById('{{ .ChartID }}'), "{{ .Theme }}", { renderer: "{{  .Initialization.Renderer }}" });
+    let {{ $option }} = {{ template "base_option" . }}
+    {{ $instance }}.setOption({{ $option }});
 
   {{- range  $listener := .EventListeners }}
     {{if .Query  }}
-    goecharts_{{ $.ChartID | safeJS }}.on({{ $listener.EventName }}, {{ $listener.Query | safeJS }}, {{ injectInstance $listener.Handler "%MY_ECHARTS%"  $.ChartID | safeJS }});
+    {{ $instance }}.on({{ $listener.EventName }}, {{ $listener.Query | safeJS }}, {{ injectInstance $listener.Handler "%MY_ECHARTS%"  $.ChartID | safeJS }});
     {{ else }}
-    goecharts_{{ $.ChartID | safeJS }}.on({{ $listener.EventName }}, {{ injectInstance $listener.Handler "%MY_ECHARTS%"  $.ChartID | safeJS }})
+    {{ $instance }}.on({{ $listener.EventName }}, {{ injectInstance $listener.Handler "%MY_ECHARTS%"  $.ChartID | safeJS }})
     {{ end }}
   {{- end }}
 
