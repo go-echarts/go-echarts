@@ -79,6 +79,7 @@ type BaseConfiguration struct {
 
 	DataZoomList  []opts.DataZoom  `json:"datazoom,omitempty"`
 	VisualMapList []opts.VisualMap `json:"visualmap,omitempty"`
+	MediaList     []opts.Media     `json:"media,omitempty"`
 
 	EventListeners       []event.Listener `json:"-"`
 	configurationVisitor ConfigurationVisitor
@@ -230,6 +231,10 @@ func (bc *BaseConfiguration) json() map[string]interface{} {
 
 	if bc.Calendar != nil {
 		obj["calendar"] = visitor.VisitCalendar(bc.Calendar)
+	}
+
+	if len(bc.MediaList) > 0 {
+		obj["media"] = bc.MediaList
 	}
 
 	visitor.Visit(obj)
@@ -394,6 +399,13 @@ func WithDataZoomOpts(opt ...opts.DataZoom) GlobalOpts {
 func WithVisualMapOpts(opt ...opts.VisualMap) GlobalOpts {
 	return func(bc *BaseConfiguration) {
 		bc.VisualMapList = append(bc.VisualMapList, opt...)
+	}
+}
+
+// WithMediaOpts appends responsive options. ECharts applies matching rules in order.
+func WithMediaOpts(opt ...opts.Media) GlobalOpts {
+	return func(bc *BaseConfiguration) {
+		bc.MediaList = append(bc.MediaList, opt...)
 	}
 }
 
