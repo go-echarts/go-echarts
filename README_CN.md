@@ -171,6 +171,27 @@ func main() {
 
 ![image](https://user-images.githubusercontent.com/19553554/98436642-044cb600-2118-11eb-9f35-784948a92cb5.png)
 
+#### 响应式图表
+
+渲染前给上面的柱状图添加以下配置。图表宽度不超过 480 像素时隐藏图例。
+没有任何查询条件匹配时，ECharts 会应用未指定 `Query` 的规则，重新显示图例。
+容器大小变化时，`ResizeObserver` 会调用图表的 `resize()` 方法。
+
+```go
+bar.SetGlobalOptions(
+	charts.WithInitializationOpts(opts.Initialization{Width: "100%"}),
+	charts.WithMediaOpts(
+		opts.Media{
+			Query:  &opts.MediaQuery{MaxWidth: opts.Int(480)},
+			Option: map[string]interface{}{"legend": opts.Legend{Show: opts.Bool(false)}},
+		},
+		opts.Media{Option: map[string]interface{}{"legend": opts.Legend{Show: opts.Bool(true)}}},
+	),
+)
+bar.AddCustomizedHeaders(`<meta name="viewport" content="width=device-width, initial-scale=1">`)
+bar.AddJSFuncStrs(`new ResizeObserver(() => %MY_ECHARTS%.resize()).observe(%MY_ECHARTS%.getDom());`)
+```
+
 ### 🔖 Gallery
 
 <div align="center">

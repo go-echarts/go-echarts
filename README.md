@@ -191,6 +191,27 @@ func main() {
 
 ![image](https://user-images.githubusercontent.com/19553554/98436642-044cb600-2118-11eb-9f35-784948a92cb5.png)
 
+#### Responsive charts
+
+Add these options to the bar chart before rendering. ECharts hides the legend when
+the chart is at most 480 pixels wide. The rule without a query restores it when
+no query matches. The observer calls `resize()` when the container changes size.
+
+```go
+bar.SetGlobalOptions(
+	charts.WithInitializationOpts(opts.Initialization{Width: "100%"}),
+	charts.WithMediaOpts(
+		opts.Media{
+			Query:  &opts.MediaQuery{MaxWidth: opts.Int(480)},
+			Option: map[string]interface{}{"legend": opts.Legend{Show: opts.Bool(false)}},
+		},
+		opts.Media{Option: map[string]interface{}{"legend": opts.Legend{Show: opts.Bool(true)}}},
+	),
+)
+bar.AddCustomizedHeaders(`<meta name="viewport" content="width=device-width, initial-scale=1">`)
+bar.AddJSFuncStrs(`new ResizeObserver(() => %MY_ECHARTS%.resize()).observe(%MY_ECHARTS%.getDom());`)
+```
+
 ### 🔖 Gallery
 
 <div align="center">
