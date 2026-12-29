@@ -1,6 +1,7 @@
 package render
 
 import (
+	"bytes"
 	"fmt"
 	"html/template"
 	"io"
@@ -39,6 +40,7 @@ type Renderer interface {
 // MustTemplate creates a new template with the given name and parsed contents.
 func MustTemplate(name string, contents []string) *template.Template {
 	tpl := template.New(name).Funcs(template.FuncMap{
+		"chartOption": func(c optionProvider) template.HTML { return c.JSONNotEscaped() },
 		"safeHTML": func(s interface{}) template.HTML {
 			return template.HTML(fmt.Sprint(s))
 		},
@@ -56,4 +58,29 @@ func MustTemplate(name string, contents []string) *template.Template {
 		tpl = template.Must(tpl.Parse(cont))
 	}
 	return tpl
+}
+
+type optionProvider interface {
+	JSONNotEscaped() template.HTML
+}
+
+// Only Render has an error return. Keep the existing behavior of RenderContent
+// and RenderSnippet and support custom charts with only JSONNotEscaped.
+func renderTo(w io.Writer, tpl *template.Template, name string, data interface{}) error {
+	tpl.Funcs(template.FuncMap{
+		"chartOption": func(c optionProvider) (template.HTML, error) {
+			if checked, ok := c.(interface {
+				JSONNotEscapedWithError() (template.HTML, error)
+			}); ok {
+				return checked.JSONNotEscapedWithError()
+			}
+			return c.JSONNotEscaped(), nil
+		},
+	})
+	var buf bytes.Buffer
+	if err := tpl.ExecuteTemplate(&buf, name, data); err != nil {
+		return err
+	}
+	_, err := w.Write(pat.ReplaceAll(buf.Bytes(), []byte("")))
+	return err
 }

@@ -26,7 +26,7 @@
 {{- end -}}
 
 {{- define "base_option" }}
-    {{- .JSONNotEscaped | safeJS }}
+    {{- chartOption . | safeJS }}
 {{- end }};
 
 {{- define "base" }}

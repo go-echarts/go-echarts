@@ -3,6 +3,7 @@ package render
 import (
 	"bytes"
 	"html"
+	"html/template"
 	"io"
 
 	"github.com/go-echarts/go-echarts/v2/templates"
@@ -22,12 +23,10 @@ func NewChartRender(c interface{}, before ...func()) Renderer {
 
 // Render renders the chart(s) into the given io.Writer.
 func (r *chartRender) Render(w io.Writer) error {
-	content := r.RenderContent()
-	_, err := w.Write(content)
-	return err
+	return renderTo(w, r.template(), ModChart, r.c)
 }
 
-func (r *chartRender) RenderContent() []byte {
+func (r *chartRender) template() *template.Template {
 	for _, fn := range r.before {
 		fn()
 	}
@@ -35,8 +34,11 @@ func (r *chartRender) RenderContent() []byte {
 	r.before = []func(){}
 
 	contents := []string{templates.HeaderTpl, templates.BaseTpl, templates.ChartTpl}
-	tpl := MustTemplate(ModChart, contents)
+	return MustTemplate(ModChart, contents)
+}
 
+func (r *chartRender) RenderContent() []byte {
+	tpl := r.template()
 	var buf bytes.Buffer
 	if err := tpl.ExecuteTemplate(&buf, ModChart, r.c); err != nil {
 		panic(err)
