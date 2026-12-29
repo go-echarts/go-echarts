@@ -4,8 +4,8 @@ import "github.com/go-echarts/go-echarts/v2/types"
 
 // ParallelAxis is the option set for a parallel axis.
 type ParallelAxis struct {
-	// Dimension index of coordinate axis.
-	Dim int `json:"dim,omitempty"`
+	// Zero-based dimension index of the coordinate axis.
+	Dim int `json:"dim"`
 
 	// Name of axis.
 	Name string `json:"name,omitempty"`
