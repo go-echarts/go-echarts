@@ -8,7 +8,7 @@
 <script type="text/javascript">
     "use strict";
     let goecharts_{{ .ChartID | safeJS }} = echarts.init(document.getElementById('{{ .ChartID | safeJS }}'), "{{ .Theme }}", { renderer: "{{  .Initialization.Renderer }}" });
-    let option_{{ .ChartID | safeJS }} = {{ template "base_option" . }}
+    let option_{{ .ChartID | safeJS }} = {{ .JSONNotEscaped | optionJS }}
     goecharts_{{ .ChartID | safeJS }}.setOption(option_{{ .ChartID | safeJS }});
 
   {{- range  $listener := .EventListeners }}

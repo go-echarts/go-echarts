@@ -1,6 +1,7 @@
 package render
 
 import (
+	"encoding/json"
 	"fmt"
 	"html/template"
 	"io"
@@ -21,6 +22,24 @@ const (
 
 var pat = regexp.MustCompile(`(__f__")|("__f__)|(__f__)`)
 
+var quotedFunc = regexp.MustCompile(`"__f__([^"\\]|\\.)*__f__"`)
+
+// optionJS restores the original JavaScript of FuncOpts values. Removing just
+// the surrounding quotes would leave JSON escapes in the executable script.
+func optionJS(option interface{}) template.JS {
+	raw := fmt.Sprint(option)
+	if !strings.Contains(raw, `"__f__`) {
+		return template.JS(raw)
+	}
+	return template.JS(quotedFunc.ReplaceAllStringFunc(raw, func(token string) string {
+		var marked string
+		if err := json.Unmarshal([]byte(token), &marked); err != nil {
+			return token
+		}
+		return strings.TrimSuffix(strings.TrimPrefix(marked, "__f__"), "__f__")
+	}))
+}
+
 type ChartSnippet struct {
 	Element string
 	Script  string
@@ -39,6 +58,7 @@ type Renderer interface {
 // MustTemplate creates a new template with the given name and parsed contents.
 func MustTemplate(name string, contents []string) *template.Template {
 	tpl := template.New(name).Funcs(template.FuncMap{
+		"optionJS": optionJS,
 		"safeHTML": func(s interface{}) template.HTML {
 			return template.HTML(fmt.Sprint(s))
 		},
