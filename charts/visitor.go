@@ -59,6 +59,11 @@ func (b BaseConfigurationVisitor) VisitTooltipOpt(tooltip opts.Tooltip) interfac
 }
 
 func (b BaseConfigurationVisitor) VisitSeriesOpt(series MultiSeries) interface{} {
+	for i := range series {
+		if series[i].IsLiquidOutline != nil {
+			return liquidSeriesOptions(series)
+		}
+	}
 	return series
 }
 
