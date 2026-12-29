@@ -10,7 +10,7 @@ import (
 const funcMarker = "__f__"
 
 var (
-	newlineTabPat = regexp.MustCompile(`\n|\t`)
+	newlineTabPat = regexp.MustCompile(`\r?\n|\t`)
 	commentPat    = regexp.MustCompile(`(//.*)\n`)
 )
 
