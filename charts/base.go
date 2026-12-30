@@ -345,6 +345,7 @@ func WithToolboxOpts(opt opts.Toolbox) GlobalOpts {
 // WithSingleAxisOpts sets the single axis.
 func WithSingleAxisOpts(opt opts.SingleAxis) GlobalOpts {
 	return func(bc *BaseConfiguration) {
+		bc.hasSingleAxis = true
 		bc.SingleAxis = opt
 	}
 }
