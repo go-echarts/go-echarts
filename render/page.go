@@ -38,5 +38,5 @@ func (r *pageRender) RenderContent() []byte {
 		panic(err)
 	}
 
-	return pat.ReplaceAll(buf.Bytes(), []byte(""))
+	return stripFuncMarkers(buf.Bytes())
 }

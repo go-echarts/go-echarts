@@ -1,6 +1,7 @@
 package render
 
 import (
+	"bytes"
 	"fmt"
 	"html/template"
 	"io"
@@ -20,6 +21,14 @@ const (
 )
 
 var pat = regexp.MustCompile(`(__f__")|("__f__)|(__f__)`)
+
+func stripFuncMarkers(content []byte) []byte {
+	// ReplaceAll copies the entire output even when there are no functions.
+	if !bytes.Contains(content, []byte("__f__")) {
+		return content
+	}
+	return pat.ReplaceAll(content, nil)
+}
 
 type ChartSnippet struct {
 	Element string
