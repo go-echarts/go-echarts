@@ -97,14 +97,18 @@ func (rc *RectChart) Overlap(a ...Overlaper) {
 // RectAggregator is a binary operator for the RectChart merge function
 type RectAggregator func(this *RectChart, that *RectChart) *RectChart
 
-// Aggregate aggregation multiple rect charts into one single canvas.
-// An aggregator will merge all charts in orders into the final one.
-// It is only suited for some of the charts which are in rectangular coordinate.
+// Aggregate merges rectangular charts into rc in order. The aggregator can
+// update its first argument in place or return a new chart.
 func (rc *RectChart) Aggregate(aggregator RectAggregator, charts ...Overlaper) {
-	identity := rc
-	for _, o := range charts {
-		c := o.asRectChart()
-		identity = aggregator(identity, c)
+	result := rc
+	for _, chart := range charts {
+		result = aggregator(result, chart.asRectChart())
+	}
+	if result != nil && result != rc {
+		// The renderer is bound to the original chart and its Validate method.
+		renderer := rc.Renderer
+		*rc = *result
+		rc.Renderer = renderer
 	}
 }
 
