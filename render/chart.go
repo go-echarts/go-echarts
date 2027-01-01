@@ -42,7 +42,7 @@ func (r *chartRender) RenderContent() []byte {
 		panic(err)
 	}
 
-	return pat.ReplaceAll(buf.Bytes(), []byte(""))
+	return stripFuncMarkers(buf.Bytes())
 }
 
 func (r *chartRender) RenderSnippet() ChartSnippet {
@@ -59,21 +59,21 @@ func (r *chartRender) RenderSnippet() ChartSnippet {
 	if err := elementTpl.ExecuteTemplate(&elementBuf, ModChart, r.c); err != nil {
 		panic(err)
 	}
-	snippet.Element = string(pat.ReplaceAll(elementBuf.Bytes(), []byte("")))
+	snippet.Element = string(stripFuncMarkers(elementBuf.Bytes()))
 
 	scriptTpl := MustTemplate(ModChart, []string{templates.BaseTpl, templates.BaseScriptTpl})
 	var scriptBuf bytes.Buffer
 	if err := scriptTpl.ExecuteTemplate(&scriptBuf, ModChart, r.c); err != nil {
 		panic(err)
 	}
-	snippet.Script = string(pat.ReplaceAll(scriptBuf.Bytes(), []byte("")))
+	snippet.Script = string(stripFuncMarkers(scriptBuf.Bytes()))
 
 	optionTpl := MustTemplate(ModChart, []string{templates.BaseTpl, templates.BaseOptionTpl})
 	var optionBuf bytes.Buffer
 	if err := optionTpl.ExecuteTemplate(&optionBuf, ModChart, r.c); err != nil {
 		panic(err)
 	}
-	snippet.Option = html.UnescapeString(string(pat.ReplaceAll(optionBuf.Bytes(), []byte(""))))
+	snippet.Option = html.UnescapeString(string(stripFuncMarkers(optionBuf.Bytes())))
 
 	return snippet
 }
