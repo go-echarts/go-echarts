@@ -98,17 +98,31 @@ func (rc *RectChart) Overlap(a ...Overlaper) {
 type RectAggregator func(this *RectChart, that *RectChart) *RectChart
 
 // Aggregate merges rectangular charts into rc in order. The aggregator can
-// update its first argument in place or return a new chart.
+// update its first argument in place or return another chart. When adopting
+// another chart's options, rc keeps its chart ID and renderer.
 func (rc *RectChart) Aggregate(aggregator RectAggregator, charts ...Overlaper) {
 	result := rc
 	for _, chart := range charts {
 		result = aggregator(result, chart.asRectChart())
 	}
 	if result != nil && result != rc {
-		// The renderer is bound to the original chart and its Validate method.
-		renderer := rc.Renderer
+		// Keep the receiver's DOM ID and the renderer bound to its Validate method.
+		chartID, renderer := rc.ChartID, rc.Renderer
 		*rc = *result
-		rc.Renderer = renderer
+		rc.ChartID, rc.Renderer = chartID, renderer
+
+		// Series edits and axis validation must not write into the returned chart.
+		rc.MultiSeries = append(result.MultiSeries[:0:0], result.MultiSeries...)
+		rc.XAxisList = append(result.XAxisList[:0:0], result.XAxisList...)
+		rc.YAxisList = append(result.YAxisList[:0:0], result.YAxisList...)
+
+		// Validation expands asset paths in place while a page collects each chart's assets.
+		rc.Assets = opts.Assets{}
+		rc.JSAssets.Init(result.JSAssets.Values...)
+		rc.CSSAssets.Init(result.CSSAssets.Values...)
+		rc.CustomizedJSAssets.Init(result.CustomizedJSAssets.Values...)
+		rc.CustomizedCSSAssets.Init(result.CustomizedCSSAssets.Values...)
+		rc.CustomizedHeaders.Init(result.CustomizedHeaders.Values...)
 	}
 }
 
