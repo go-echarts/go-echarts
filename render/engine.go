@@ -1,12 +1,14 @@
 package render
 
 import (
+	"bytes"
 	"fmt"
 	"html/template"
 	"io"
 	"regexp"
 	"strings"
 
+	"github.com/go-echarts/go-echarts/v2/opts"
 	"github.com/go-echarts/go-echarts/v2/types"
 )
 
@@ -34,6 +36,38 @@ type Renderer interface {
 	Render(w io.Writer) error
 	RenderContent() []byte
 	RenderSnippet() ChartSnippet
+}
+
+type templateOptionsProvider interface {
+	GetTemplateOptions() *opts.TemplateOptions
+}
+
+func renderTemplate(name string, contents []string, data interface{}) ([]byte, error) {
+	tpl := MustTemplate(name, contents)
+	if provider, ok := data.(templateOptionsProvider); ok {
+		if options := provider.GetTemplateOptions(); options != nil {
+			tpl.Funcs(template.FuncMap{
+				"renderValue": func(key string) interface{} { return options.Data[key] },
+			})
+			for _, override := range options.Overrides {
+				if _, err := tpl.Parse(override); err != nil {
+					return nil, err
+				}
+			}
+		}
+	}
+	var buf bytes.Buffer
+	if err := tpl.ExecuteTemplate(&buf, name, data); err != nil {
+		return nil, err
+	}
+	return pat.ReplaceAll(buf.Bytes(), []byte("")), nil
+}
+
+func mustContent(content []byte, err error) []byte {
+	if err != nil {
+		panic(err)
+	}
+	return content
 }
 
 // MustTemplate creates a new template with the given name and parsed contents.

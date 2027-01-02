@@ -5,7 +5,7 @@
 {{- end -}}
 
 {{- define "base_script" -}}
-<script type="text/javascript">
+<script type="text/javascript"{{ block "script_attributes" . }}{{ end }}>
     "use strict";
     let goecharts_{{ .ChartID | safeJS }} = echarts.init(document.getElementById('{{ .ChartID | safeJS }}'), "{{ .Theme }}", { renderer: "{{  .Initialization.Renderer }}" });
     let option_{{ .ChartID | safeJS }} = {{ template "base_option" . }}

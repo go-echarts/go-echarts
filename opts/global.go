@@ -13,12 +13,23 @@ const (
 	CompatibleEchartsJS = "echarts@4.min.js"
 )
 
+type TemplateOptions struct {
+	Overrides []string
+	Data      map[string]interface{}
+}
+
 type PageConfiguration struct {
 	// HTML title
 	PageTitle string `default:"Awesome go-echarts"`
 
 	// Assets host
 	AssetsHost string `default:"https://go-echarts.github.io/go-echarts-assets/assets/"`
+
+	Templates *TemplateOptions `json:"-"`
+}
+
+func (opt *PageConfiguration) GetTemplateOptions() *TemplateOptions {
+	return opt.Templates
 }
 
 // Initialization contains options for the canvas.
@@ -46,6 +57,12 @@ type Initialization struct {
 
 	// Assets host
 	AssetsHost string `default:"https://go-echarts.github.io/go-echarts-assets/assets/"`
+
+	Templates *TemplateOptions `json:"-"`
+}
+
+func (opt *Initialization) GetTemplateOptions() *TemplateOptions {
+	return opt.Templates
 }
 
 // Validate validates the initialization configurations.
