@@ -3,10 +3,10 @@
     <meta charset="utf-8">
     <title>{{ .PageTitle }}</title>
 {{- range .JSAssets.Values }}
-    <script src="{{ . }}"></script>
+    <script src="{{ . }}"{{ block "script_attributes" $ }}{{ end }}></script>
 {{- end }}
 {{- range .CustomizedJSAssets.Values }}
-    <script src="{{ . }}"></script>
+    <script src="{{ . }}"{{ template "script_attributes" $ }}></script>
 {{- end }}
 {{- range .CSSAssets.Values }}
     <link href="{{ . }}" rel="stylesheet">

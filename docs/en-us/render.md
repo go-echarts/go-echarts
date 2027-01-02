@@ -16,7 +16,7 @@ type Renderer interface {
 ## `Render(w io.Writer) error`
 
 The `Render(w io.Writer) error` function aims to generate chart to target `io.Writer`.  
-Underlying, it depends on the `RenderContent() []byte` to generate the chart bytes streaming.
+It returns template and writer errors to the caller.
 
 ## `RenderContent() []byte`
 
@@ -69,6 +69,38 @@ e.g.
 	}
 
 ```
+
+## Customize built-in templates
+
+Use `opts.TemplateOptions` to replace named templates without implementing a new renderer.
+For example, to add a Content Security Policy (CSP) nonce to generated script tags,
+create the chart and its options inside the request handler. Use the same fresh nonce
+as the response's CSP header.
+
+```go
+options := &opts.TemplateOptions{
+    Overrides: []string{
+        `{{define "script_attributes"}}{{with renderValue "nonce"}} nonce="{{.}}"{{end}}{{end}}`,
+    },
+    Data: map[string]interface{}{"nonce": nonce},
+}
+bar := charts.NewBar()
+bar.SetGlobalOptions(charts.WithInitializationOpts(opts.Initialization{Templates: options}))
+return bar.Render(w)
+```
+
+`script_attributes` is empty by default. It applies to inline scripts (including
+`RenderSnippet().Script`) and external scripts generated for built-in and custom JS
+assets. Raw HTML passed to `AddCustomizedHeaders` is not rewritten.
+
+For a multi-chart page, set `page.Templates = options` before `page.Render(w)`.
+The page uses one set of templates for its header and all charts, independently
+of the charts' standalone settings.
+
+Overrides are parsed in order after the built-in templates. Use only trusted template
+source and pass dynamic values through `Data` so `html/template` can escape them in
+context. `renderValue` looks up a key at render time and returns `nil` for missing keys.
+Use `Render` to handle template errors; `RenderContent` and `RenderSnippet` panic on errors.
 
 ## Custom Renderer
 You can implement the `Renderer` all by yourself, such as

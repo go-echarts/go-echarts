@@ -1,7 +1,6 @@
 package render
 
 import (
-	"bytes"
 	"html"
 	"io"
 
@@ -22,12 +21,19 @@ func NewChartRender(c interface{}, before ...func()) Renderer {
 
 // Render renders the chart(s) into the given io.Writer.
 func (r *chartRender) Render(w io.Writer) error {
-	content := r.RenderContent()
-	_, err := w.Write(content)
+	content, err := r.renderContent()
+	if err != nil {
+		return err
+	}
+	_, err = w.Write(content)
 	return err
 }
 
 func (r *chartRender) RenderContent() []byte {
+	return mustContent(r.renderContent())
+}
+
+func (r *chartRender) renderContent() ([]byte, error) {
 	for _, fn := range r.before {
 		fn()
 	}
@@ -35,14 +41,7 @@ func (r *chartRender) RenderContent() []byte {
 	r.before = []func(){}
 
 	contents := []string{templates.HeaderTpl, templates.BaseTpl, templates.ChartTpl}
-	tpl := MustTemplate(ModChart, contents)
-
-	var buf bytes.Buffer
-	if err := tpl.ExecuteTemplate(&buf, ModChart, r.c); err != nil {
-		panic(err)
-	}
-
-	return pat.ReplaceAll(buf.Bytes(), []byte(""))
+	return renderTemplate(ModChart, contents, r.c)
 }
 
 func (r *chartRender) RenderSnippet() ChartSnippet {
@@ -52,28 +51,12 @@ func (r *chartRender) RenderSnippet() ChartSnippet {
 
 	r.before = []func(){}
 
-	var snippet ChartSnippet
-
-	elementTpl := MustTemplate(ModChart, []string{templates.BaseTpl, templates.BaseElementTpl})
-	var elementBuf bytes.Buffer
-	if err := elementTpl.ExecuteTemplate(&elementBuf, ModChart, r.c); err != nil {
-		panic(err)
+	renderPart := func(part string) string {
+		return string(mustContent(renderTemplate(ModChart, []string{templates.BaseTpl, part}, r.c)))
 	}
-	snippet.Element = string(pat.ReplaceAll(elementBuf.Bytes(), []byte("")))
-
-	scriptTpl := MustTemplate(ModChart, []string{templates.BaseTpl, templates.BaseScriptTpl})
-	var scriptBuf bytes.Buffer
-	if err := scriptTpl.ExecuteTemplate(&scriptBuf, ModChart, r.c); err != nil {
-		panic(err)
+	return ChartSnippet{
+		Element: renderPart(templates.BaseElementTpl),
+		Script:  renderPart(templates.BaseScriptTpl),
+		Option:  html.UnescapeString(renderPart(templates.BaseOptionTpl)),
 	}
-	snippet.Script = string(pat.ReplaceAll(scriptBuf.Bytes(), []byte("")))
-
-	optionTpl := MustTemplate(ModChart, []string{templates.BaseTpl, templates.BaseOptionTpl})
-	var optionBuf bytes.Buffer
-	if err := optionTpl.ExecuteTemplate(&optionBuf, ModChart, r.c); err != nil {
-		panic(err)
-	}
-	snippet.Option = html.UnescapeString(string(pat.ReplaceAll(optionBuf.Bytes(), []byte(""))))
-
-	return snippet
 }
