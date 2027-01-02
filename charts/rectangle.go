@@ -97,14 +97,32 @@ func (rc *RectChart) Overlap(a ...Overlaper) {
 // RectAggregator is a binary operator for the RectChart merge function
 type RectAggregator func(this *RectChart, that *RectChart) *RectChart
 
-// Aggregate aggregation multiple rect charts into one single canvas.
-// An aggregator will merge all charts in orders into the final one.
-// It is only suited for some of the charts which are in rectangular coordinate.
+// Aggregate merges rectangular charts into rc in order. The aggregator can
+// update its first argument in place or return another chart. When adopting
+// another chart's options, rc keeps its chart ID and renderer.
 func (rc *RectChart) Aggregate(aggregator RectAggregator, charts ...Overlaper) {
-	identity := rc
-	for _, o := range charts {
-		c := o.asRectChart()
-		identity = aggregator(identity, c)
+	result := rc
+	for _, chart := range charts {
+		result = aggregator(result, chart.asRectChart())
+	}
+	if result != nil && result != rc {
+		// Keep the receiver's DOM ID and the renderer bound to its Validate method.
+		chartID, renderer := rc.ChartID, rc.Renderer
+		*rc = *result
+		rc.ChartID, rc.Renderer = chartID, renderer
+
+		// Series edits and axis validation must not write into the returned chart.
+		rc.MultiSeries = append(result.MultiSeries[:0:0], result.MultiSeries...)
+		rc.XAxisList = append(result.XAxisList[:0:0], result.XAxisList...)
+		rc.YAxisList = append(result.YAxisList[:0:0], result.YAxisList...)
+
+		// Validation expands asset paths in place while a page collects each chart's assets.
+		rc.Assets = opts.Assets{}
+		rc.JSAssets.Init(result.JSAssets.Values...)
+		rc.CSSAssets.Init(result.CSSAssets.Values...)
+		rc.CustomizedJSAssets.Init(result.CustomizedJSAssets.Values...)
+		rc.CustomizedCSSAssets.Init(result.CustomizedCSSAssets.Values...)
+		rc.CustomizedHeaders.Init(result.CustomizedHeaders.Values...)
 	}
 }
 
